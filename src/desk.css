@@ -12,16 +12,16 @@
 .desk-mat {
   position: absolute;
   inset: 7% 4% 9%;
-  border: 3px solid #345c53;
+  border: 3px solid #43546b;
   border-radius: 9px;
   transform: perspective(750px) rotateX(32deg) rotateZ(-3deg);
-  background-color: #457468;
-  background-image: linear-gradient(#f3e8c520 1px, transparent 1px),
-    linear-gradient(90deg, #f3e8c520 1px, transparent 1px),
-    linear-gradient(#f3e8c532 1px, transparent 1px),
-    linear-gradient(90deg, #f3e8c532 1px, transparent 1px);
+  background-color: #62758b;
+  background-image: linear-gradient(#e4ebf316 1px, transparent 1px),
+    linear-gradient(90deg, #e4ebf316 1px, transparent 1px),
+    linear-gradient(#e4ebf329 1px, transparent 1px),
+    linear-gradient(90deg, #e4ebf329 1px, transparent 1px);
   background-size: 15px 15px, 15px 15px, 75px 75px, 75px 75px;
-  box-shadow: inset 0 0 0 6px #375f55, 1px 4px 0 #293e32, 2px 7px 8px #33241470;
+  box-shadow: inset 0 0 0 6px #506279, 1px 4px 0 #324152, 2px 7px 8px #33241470;
 }
 .desk-mat::before {
   content: ''; position: absolute; inset: 8px;
