@@ -1,11 +1,12 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-export function createDiorama(container) {
+export function createDiorama(container,onSelect) {
   const renderer=new T.WebGLRenderer({antialias:true})
-  container.append(renderer.domElement)
+  const canvas=renderer.domElement
+  container.append(canvas)
   const world=new T.Scene(), camera=new T.PerspectiveCamera(32,1,.1,100)
   world.background=new T.Color(0xdfddcc)
-  const controls=new OrbitControls(camera,renderer.domElement)
+  const controls=new OrbitControls(camera,canvas)
   controls.enablePan=false
   controls.maxPolarAngle=Math.PI*.49
   controls.minDistance=6
@@ -13,8 +14,54 @@ export function createDiorama(container) {
   const lamp=new T.DirectionalLight(0xfff2d5,2.4)
   lamp.position.set(-4,9,5)
   world.add(lamp,new T.HemisphereLight(0xffffff,0xc5b89b,2))
-  let model=new T.Group(), width=8, raf, settle
+  const model=new T.Group()
+  const parts=new Map()
+  const raycaster=new T.Raycaster()
+  const pointer=new T.Vector2()
+  let width=8, raf, settle, press
   world.add(model)
+
+  function makePart(id){
+    const group=new T.Group()
+    group.userData.part=id
+    model.add(group)
+    parts.set(id,group)
+    return group
+  }
+
+  function highlightPart(id){
+    for(const [key,group] of parts){
+      group.children[0].material.emissive.setHex(key===id?0x657c3a:0)
+    }
+  }
+
+  function selectPart(id){
+    highlightPart(id)
+    paint()
+  }
+
+  canvas.addEventListener('pointerdown',event=>{
+    press=event.isPrimary&&event.button===0?[event.clientX,event.clientY]:null
+  })
+  canvas.addEventListener('pointermove',event=>{
+    if(press&&Math.hypot(event.clientX-press[0],event.clientY-press[1])>6)press=null
+  })
+  canvas.addEventListener('pointercancel',()=>{press=null})
+  canvas.addEventListener('pointerup',event=>{
+    const isTap=press&&Math.hypot(event.clientX-press[0],event.clientY-press[1])<=6
+    press=null
+    if(!isTap||settle)return
+
+    const bounds=canvas.getBoundingClientRect()
+    pointer.set(2*(event.clientX-bounds.left)/bounds.width-1,1-2*(event.clientY-bounds.top)/bounds.height)
+    raycaster.setFromCamera(pointer,camera)
+    const hit=raycaster.intersectObjects([...parts.values()],true)[0]
+    if(!hit)return
+
+    let object=hit.object
+    while(!object.userData.part)object=object.parent
+    onSelect(object.userData.part)
+  })
   function box(parent,x,y,z,w,h,d,color){
     const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}))
     mesh.position.set(x,y,z);parent.add(mesh);return mesh
@@ -40,6 +87,7 @@ export function createDiorama(container) {
     cancelAnimationFrame(raf);settle?.();settle=null
     model.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})
     model.clear()
+    parts.clear()
   }
   function resetCamera(){
     const distance=(width+2)*Math.max(1,1.65/camera.aspect)
@@ -58,14 +106,14 @@ export function createDiorama(container) {
   }
   const observer=new ResizeObserver(resize);observer.observe(container)
   controls.addEventListener('change',paint)
-  function cartridge(page,x){
-    const group=new T.Group();model.add(group);group.position.x=x
+  function cartridge(page,x,parent=model){
+    const group=new T.Group();parent.add(group);group.position.x=x
     box(group,0,1.03,0,.98,1.1,.32,[0xc79643,0x539681,0x6583ac,0xc58163][page%4])
     box(group,0,1.63,0,.8,.12,.32,0x294641)
     for(let i=0;i<6;i++)box(group,i*.13-.33,.47,0,.08,.19,.23,0xddbd72)
     sign(group,String(page),0,1.08,.165,.79,.45);return group
   }
-  function render(event,{frameCount,animate}){
+  function render(event,{frameCount,animate,selectedPart}){
     clear()
     const nextWidth=frameCount*1.35+4
     if(nextWidth!==width){width=nextWidth;resetCamera()}
@@ -73,22 +121,25 @@ export function createDiorama(container) {
     box(model,0,.26,0,width-.28,.14,3.5,0x396653)
     for(const side of [-1,1]){
       const x=side*(width/2-.8)
-      box(model,x,.37,0,1.15,.08,1.45,0x76796e)
-      for(const edge of [-1,1])box(model,x+edge*.54,.46,0,.08,.16,1.45,0xb3a998)
-      sign(model,side<0?'IN':'OUT',x,.32,1.76,.8,.29)
+      const tray=makePart(side<0?'in':'out')
+      box(tray,x,.37,0,1.15,.08,1.45,0x76796e)
+      for(const edge of [-1,1])box(tray,x+edge*.54,.46,0,.08,.16,1.45,0xb3a998)
+      sign(tray,side<0?'IN':'OUT',x,.32,1.76,.8,.29)
     }
     let moving,victim,target
     for(let i=0;i<frameCount;i++){
       const x=(i-(frameCount-1)/2)*1.35
-      box(model,x,.42,0,1.23,.18,.66,0x242f31)
-      for(const z of [-.21,.21])box(model,x,.56,z,1.17,.13,.11,0xc3b99e)
-      sign(model,'F'+(i+1),x,.36,1.76,.8,.32)
+      const socket=makePart('frame-'+i)
+      box(socket,x,.42,0,1.23,.18,.66,0x242f31)
+      for(const z of [-.21,.21])box(socket,x,.56,z,1.17,.13,.11,0xc3b99e)
+      sign(socket,'F'+(i+1),x,.36,1.76,.8,.32)
       for(let j=0;j<3;j++)box(model,x+j*.13,.342,-.97,.045,.015,.94,0xb59b67)
       if(event?.frames[i]!=null){
-        const cart=cartridge(event.frames[i],x)
+        const cart=cartridge(event.frames[i],x,socket)
         if(i===event.frameIndex){moving=cart;target=x}
       }
     }
+    highlightPart(selectedPart)
     if(!animate||!event){paint();return}
     if(event.evicted)victim=cartridge(event.evicted.page,target)
     const start=performance.now(), lane=width/2-.8
@@ -114,5 +165,5 @@ export function createDiorama(container) {
     })
   }
   resize()
-  return {render,resetCamera,dispose(){clear();observer.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove()}}
+  return {render,resetCamera,selectPart,dispose(){clear();observer.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove()}}
 }

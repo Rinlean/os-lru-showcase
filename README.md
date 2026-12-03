@@ -5,7 +5,7 @@ An interactive CSP108 demonstration of least recently used page replacement. Fix
 Use Node 22 or 24 and npm. Run `npm ci`, then `npm run dev` and open the printed URL. Run `npm test` for behavior tests. Run `npm run build` and `npm run preview` to serve the static production build. The deployable files are in dist/.
 
 ## Controls
-Enter up to 50 nonnegative safe integer page IDs separated by commas or spaces, select 1–6 frames, and choose Apply. Step processes one request. Play advances automatically and Pause stops further requests. Reset starts the applied run over. Drag to orbit the authored Three.js workbench or select Reset view. Reduced motion skips cartridge travel. The text controls and readout work independently of WebGL.
+Enter up to 50 nonnegative safe integer page IDs separated by commas or spaces, select 1–6 frames, and choose Apply. Step processes one request. Play advances automatically and Pause stops further requests. Reset starts the applied run over. Select a 3D socket or tray to inspect it, or use its matching button below the scene. Drag to orbit the workbench or select Reset view. Reduced motion skips cartridge travel. The text controls and readout work independently of WebGL.
 
 ## Demo walkthrough
 1. Introduce the three-frame preset and read the requests aloud: 1, 2, 3, 1, 4, 3, 2.
