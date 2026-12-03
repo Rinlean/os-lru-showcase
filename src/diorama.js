@@ -1,0 +1,108 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+export function createDiorama(container) {
+  const renderer=new T.WebGLRenderer({antialias:false})
+  container.append(renderer.domElement)
+  const world=new T.Scene(), camera=new T.PerspectiveCamera(32,1,.1,100)
+  world.background=new T.Color(0xe4eade)
+  const controls=new OrbitControls(camera,renderer.domElement)
+  controls.enablePan=false
+  controls.maxPolarAngle=Math.PI*.49
+  controls.minDistance=6
+  controls.maxDistance=34
+  const lamp=new T.DirectionalLight(0xfff2d5,2.4)
+  lamp.position.set(-4,9,5)
+  world.add(lamp,new T.HemisphereLight(0xffffff,0xc5b89b,2))
+  let model=new T.Group(), width=8, raf, settle
+  world.add(model)
+  function box(parent,x,y,z,w,h,d,color){
+    const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}))
+    mesh.position.set(x,y,z);parent.add(mesh);return mesh
+  }
+  function sign(parent,value,x,y,z,w,h){
+    const c=document.createElement('canvas');c.width=256;c.height=96
+    const ctx=c.getContext('2d');ctx.fillStyle='#173b33';ctx.fillRect(0,0,256,96)
+    ctx.fillStyle='#f3f3cb';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 76px monospace';ctx.fillText(value,128,50,245)
+    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter
+    const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}))
+    mesh.position.set(x,y,z);parent.add(mesh)
+  }
+  function clear(){
+    cancelAnimationFrame(raf);settle?.();settle=null
+    model.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})
+    model.clear()
+  }
+  function resetCamera(){
+    const distance=(width+2)*Math.max(1,1.65/camera.aspect)
+    controls.target.set(0,.65,0)
+    camera.position.set(distance*.22,distance*.62,distance*1.03)
+    controls.update()
+  }
+  function paint(){renderer.render(world,camera)}
+  function resize(){
+    const w=container.clientWidth,h=container.clientHeight
+    if(!w||!h)return
+    renderer.setSize(Math.round(w*.8),Math.round(h*.8),false)
+    renderer.domElement.style.cssText='width:100%;height:100%;touch-action:none'
+    camera.aspect=w/h;camera.updateProjectionMatrix();resetCamera();paint()
+  }
+  const observer=new ResizeObserver(resize);observer.observe(container)
+  controls.addEventListener('change',paint)
+  function cartridge(page,x){
+    const group=new T.Group();model.add(group);group.position.x=x
+    box(group,0,1.03,0,.98,1.1,.32,[0xc79643,0x539681,0x6583ac,0xc58163][page%4])
+    box(group,0,1.63,0,.8,.12,.32,0x294641)
+    for(let i=0;i<6;i++)box(group,i*.13-.33,.47,0,.08,.19,.23,0xddbd72)
+    sign(group,String(page),0,1.08,.165,.79,.45);return group
+  }
+  function render(event,{frameCount,animate}){
+    clear()
+    const nextWidth=frameCount*1.35+4
+    if(nextWidth!==width){width=nextWidth;resetCamera()}
+    box(model,0,.02,0,width,.38,3.8,0xb28863)
+    box(model,0,.26,0,width-.28,.14,3.5,0x396653)
+    for(const side of [-1,1]){
+      const x=side*(width/2-.8)
+      box(model,x,.37,0,1.15,.08,1.45,0x76796e)
+      for(const edge of [-1,1])box(model,x+edge*.54,.46,0,.08,.16,1.45,0xb3a998)
+      sign(model,side<0?'IN':'OUT',x,.32,1.76,.8,.29)
+    }
+    let moving,victim,target
+    for(let i=0;i<frameCount;i++){
+      const x=(i-(frameCount-1)/2)*1.35
+      box(model,x,.42,0,1.23,.18,.66,0x242f31)
+      for(const z of [-.21,.21])box(model,x,.56,z,1.17,.13,.11,0xc3b99e)
+      sign(model,'F'+(i+1),x,.36,1.76,.8,.32)
+      for(let j=0;j<3;j++)box(model,x+j*.13,.342,-.97,.045,.015,.94,0xb59b67)
+      if(event?.frames[i]!=null){
+        const cart=cartridge(event.frames[i],x)
+        if(i===event.frameIndex){moving=cart;target=x}
+      }
+    }
+    if(!animate||!event){paint();return}
+    if(event.evicted)victim=cartridge(event.evicted.page,target)
+    const start=performance.now(), lane=width/2-.8
+    return new Promise(resolve=>{
+      settle=resolve
+      function frame(now){
+        const t=Math.min(1,(now-start)/(victim?1200:650))
+        if(event.kind==='hit')moving.scale.setScalar(1+.14*Math.sin(Math.PI*t))
+        else {
+          let u=t
+          if(victim){
+            const v=Math.min(1,t*2)
+            victim.position.set(target+(lane-target)*v,Math.sin(Math.PI*v)*1.25,0)
+            moving.visible=t>=.5;u=Math.max(0,2*t-1)
+          }
+          moving.position.set(-lane+(target+lane)*u,Math.sin(Math.PI*u)*1.4,0)
+        }
+        paint()
+        if(t<1)raf=requestAnimationFrame(frame)
+        else {settle=null;resolve()}
+      }
+      frame(start)
+    })
+  }
+  resize()
+  return {render,resetCamera,dispose(){clear();observer.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove()}}
+}

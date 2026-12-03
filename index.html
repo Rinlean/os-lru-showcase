@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Memory Workshop · LRU simulator</title></head><body>
+<header><span class="chip" aria-hidden="true">▦</span> Operating Systems Lab</header><main><h1>Memory Workshop<span>.</span></h1><p class="intro">Step through a reference string to see how least recently used page replacement works.</p>
+<div class="layout"><article><div class="title"><h2>Memory bench</h2><button id="camera">Reset view</button></div><div id="scene" aria-label="Three-dimensional memory workbench"></div><small id="sceneStatus">Drag to orbit the bench.</small>
+<h2>Physical frames</h2><div id="frames" class="strip"></div><h2>Recency <small>Most recent → least recent</small></h2><div id="order" class="strip"></div></article>
+<aside><h2>Configure run</h2><form id="form" novalidate><label for="sequence">Reference string</label><input id="sequence" value="1, 2, 3, 1, 4, 3, 2"><label for="count">Frame count</label><div class="row"><input id="count" type="number" min="1" max="6" value="3"><button>Apply</button></div><div role="alert" id="error"></div></form>
+<h2>Playback</h2><div id="refs" class="strip"></div><p id="position"></p><div class="row"><button id="step">Step</button><button id="play">Play</button><button id="reset">Reset</button></div>
+<section aria-live="polite"><h2 id="event"></h2><p id="detail"></p></section><div id="totals"></div></aside></div></main><script type="module" src="./src/main.js"></script></body></html>
