@@ -1,14 +1,24 @@
+import './desk.css'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 export function createDiorama(container,onSelect) {
-  const renderer=new T.WebGLRenderer({antialias:true})
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
   const canvas=renderer.domElement
-  container.append(canvas)
+  const surface=document.createElement('div')
+  surface.className='desk-surface'
+  surface.setAttribute('aria-hidden','true')
+  for(const name of ['mat','shadow','spool','driver']){
+    const prop=document.createElement('span')
+    prop.className='desk-'+name
+    surface.append(prop)
+  }
+  container.classList.add('desk-stage')
+  container.append(surface,canvas)
   const world=new T.Scene(), camera=new T.PerspectiveCamera(32,1,.1,100)
-  world.background=new T.Color(0xdfddcc)
+  renderer.setClearColor(0x000000,0)
   const controls=new OrbitControls(camera,canvas)
   controls.enablePan=false
-  controls.maxPolarAngle=Math.PI*.49
+  controls.maxPolarAngle=Math.PI*.83
   controls.minDistance=6
   controls.maxDistance=34
   const lamp=new T.DirectionalLight(0xfff2d5,2.4)
@@ -91,7 +101,7 @@ export function createDiorama(container,onSelect) {
   }
   function resetCamera(){
     const distance=(width+2)*Math.max(1,1.65/camera.aspect)
-    controls.target.set(0,.65,0)
+    controls.target.set(0,.38,0)
     camera.position.set(distance*.22,distance*.62,distance*1.03)
     controls.update()
   }
@@ -119,6 +129,16 @@ export function createDiorama(container,onSelect) {
     if(nextWidth!==width){width=nextWidth;resetCamera()}
     box(model,0,.02,0,width,.38,3.8,0xb28863)
     box(model,0,.26,0,width-.28,.14,3.5,0x396653)
+    for(const side of [-1,1]){
+      for(const end of [-1,1]){
+        const x=side*(width/2-.36), z=end*1.42
+        box(model,x,-.21,z,.45,.14,.42,0x313830)
+        const screw=new T.Mesh(new T.CylinderGeometry(.075,.075,.028,10),new T.MeshStandardMaterial({color:0xcbb58b,metalness:.45,roughness:.4}))
+        screw.position.set(x,.345,z)
+        model.add(screw)
+        box(model,x,.361,z,.09,.008,.018,0x504837)
+      }
+    }
     for(const side of [-1,1]){
       const x=side*(width/2-.8)
       const tray=makePart(side<0?'in':'out')
@@ -165,5 +185,5 @@ export function createDiorama(container,onSelect) {
     })
   }
   resize()
-  return {render,resetCamera,selectPart,dispose(){clear();observer.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove()}}
+  return {render,resetCamera,selectPart,dispose(){clear();observer.disconnect();controls.dispose();renderer.dispose();canvas.remove();surface.remove();container.classList.remove('desk-stage')}}
 }
