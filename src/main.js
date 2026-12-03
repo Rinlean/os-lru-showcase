@@ -26,6 +26,7 @@ function update() {
   strip('frames',event?.frames ?? Array(run.count).fill(null),event?.frameIndex,true)
   strip('order',event?.recency.map(x=>x.page) ?? ['Empty'])
   $('position').textContent='Step '+index+' of '+length
+  $('event-log').dataset.kind=event?.kind ?? 'ready'
   $('event').textContent=event ? {hit:'Hit',load:'Page fault · Load',replace:'Page fault · Replacement'}[event.kind] : 'Ready'
   let detail='Step or play to request the first page.'
   if(event){
@@ -35,7 +36,9 @@ function update() {
     else detail='Page '+page+' enters empty frame '+frame+'.'
   }
   $('detail').textContent=detail
-  $('totals').textContent=(event?.hits??0)+' hits · '+(event?.faults??0)+' faults · '+(event?.replacements??0)+' replacements'
+  $('hits').textContent=event?.hits ?? 0
+  $('faults').textContent=event?.faults ?? 0
+  $('replacements').textContent=event?.replacements ?? 0
   $('step').disabled=busy||playing||index===length
   $('play').disabled=!playing&&(busy||index===length)
   $('play').textContent=playing?'Pause':'Play'

@@ -1,10 +1,10 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 export function createDiorama(container) {
-  const renderer=new T.WebGLRenderer({antialias:false})
+  const renderer=new T.WebGLRenderer({antialias:true})
   container.append(renderer.domElement)
   const world=new T.Scene(), camera=new T.PerspectiveCamera(32,1,.1,100)
-  world.background=new T.Color(0xe4eade)
+  world.background=new T.Color(0xdfddcc)
   const controls=new OrbitControls(camera,renderer.domElement)
   controls.enablePan=false
   controls.maxPolarAngle=Math.PI*.49
@@ -20,10 +20,19 @@ export function createDiorama(container) {
     mesh.position.set(x,y,z);parent.add(mesh);return mesh
   }
   function sign(parent,value,x,y,z,w,h){
-    const c=document.createElement('canvas');c.width=256;c.height=96
-    const ctx=c.getContext('2d');ctx.fillStyle='#173b33';ctx.fillRect(0,0,256,96)
-    ctx.fillStyle='#f3f3cb';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 76px monospace';ctx.fillText(value,128,50,245)
-    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter
+    const canvas=document.createElement('canvas')
+    canvas.width=512
+    canvas.height=192
+    const ctx=canvas.getContext('2d')
+    ctx.fillStyle='#173b33'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    ctx.fillStyle='#f3f3cb'
+    ctx.textAlign='center'
+    ctx.textBaseline='middle'
+    ctx.font='bold 152px monospace'
+    ctx.fillText(value,256,100,490)
+    const map=new T.CanvasTexture(canvas)
+    map.colorSpace=T.SRGBColorSpace
     const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}))
     mesh.position.set(x,y,z);parent.add(mesh)
   }
@@ -42,8 +51,9 @@ export function createDiorama(container) {
   function resize(){
     const w=container.clientWidth,h=container.clientHeight
     if(!w||!h)return
-    renderer.setSize(Math.round(w*.8),Math.round(h*.8),false)
-    renderer.domElement.style.cssText='width:100%;height:100%;touch-action:none'
+    const pixelRatio=Math.min(2,Math.max(1.5,window.devicePixelRatio))
+    if(renderer.getPixelRatio()!==pixelRatio)renderer.setPixelRatio(pixelRatio)
+    renderer.setSize(w,h,false)
     camera.aspect=w/h;camera.updateProjectionMatrix();resetCamera();paint()
   }
   const observer=new ResizeObserver(resize);observer.observe(container)

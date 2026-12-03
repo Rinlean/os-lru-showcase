@@ -1,7 +1,93 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Memory Workshop · LRU simulator</title></head><body>
-<header><span class="chip" aria-hidden="true">▦</span> Operating Systems Lab</header><main><h1>Memory Workshop<span>.</span></h1><p class="intro">Step through a reference string to see how least recently used page replacement works.</p>
-<div class="layout"><article><div class="title"><h2>Memory bench</h2><button id="camera">Reset view</button></div><div id="scene" aria-label="Three-dimensional memory workbench"></div><small id="sceneStatus">Drag to orbit the bench.</small>
-<h2>Physical frames</h2><div id="frames" class="strip"></div><h2>Recency <small>Most recent → least recent</small></h2><div id="order" class="strip"></div></article>
-<aside><h2>Configure run</h2><form id="form" novalidate><label for="sequence">Reference string</label><input id="sequence" value="1, 2, 3, 1, 4, 3, 2"><label for="count">Frame count</label><div class="row"><input id="count" type="number" min="1" max="6" value="3"><button>Apply</button></div><div role="alert" id="error"></div></form>
-<h2>Playback</h2><div id="refs" class="strip"></div><p id="position"></p><div class="row"><button id="step">Step</button><button id="play">Play</button><button id="reset">Reset</button></div>
-<section aria-live="polite"><h2 id="event"></h2><p id="detail"></p></section><div id="totals"></div></aside></div></main><script type="module" src="./src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Workshop · LRU simulator</title>
+</head>
+<body>
+  <header class="lab-bar">
+    <div class="lab-bar-inner">
+      <span class="lab-name"><span class="chip" aria-hidden="true"></span> Operating Systems Lab</span>
+      <span class="course">CSP108 / PAGE REPLACEMENT</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Memory <em>Workshop</em></h1>
+      <p>Explore least recently used page replacement, one cartridge at a time.</p>
+    </div>
+
+    <div class="layout">
+      <div class="bench-column">
+        <section class="bench panel" aria-labelledby="bench-title">
+          <div class="bench-head">
+            <h2 id="bench-title">Memory bench</h2>
+            <button id="camera" type="button">Reset view</button>
+          </div>
+          <div id="scene" role="img" aria-label="Interactive 3D model of the memory workbench"></div>
+          <p class="scene-caption" id="sceneStatus">Drag to orbit · Scroll or pinch to zoom</p>
+        </section>
+
+        <div class="readouts panel">
+          <section aria-labelledby="frames-title">
+            <h2 id="frames-title">Physical frames</h2>
+            <div id="frames" class="strip"></div>
+          </section>
+          <section aria-labelledby="order-title">
+            <h2 id="order-title">Recency</h2>
+            <p class="hint">Most recent <span aria-hidden="true">→</span><span class="sr-only"> to </span> least recent</p>
+            <div id="order" class="strip"></div>
+          </section>
+        </div>
+      </div>
+
+      <aside class="console panel" aria-label="Run controls and results">
+        <section aria-labelledby="setup-title">
+          <h2 id="setup-title">Configure run</h2>
+          <form id="form" novalidate>
+            <label for="sequence">Reference string</label>
+            <input id="sequence" value="1, 2, 3, 1, 4, 3, 2" spellcheck="false" autocomplete="off" aria-describedby="sequence-hint error">
+            <p class="hint" id="sequence-hint">Up to 50 page numbers, separated by commas or spaces.</p>
+            <div class="setup-row">
+              <div>
+                <label for="count">Frame count</label>
+                <input id="count" type="number" min="1" max="6" value="3" aria-describedby="error">
+              </div>
+              <button class="apply" type="submit">Apply</button>
+            </div>
+            <p id="error" role="alert"></p>
+          </form>
+        </section>
+
+        <section aria-labelledby="playback-title">
+          <div class="playback-head">
+            <h2 id="playback-title">Playback</h2>
+            <p id="position"></p>
+          </div>
+          <div id="refs" class="strip" aria-label="Reference sequence"></div>
+          <div class="playback-actions">
+            <button id="step" type="button">Step</button>
+            <button id="play" type="button">Play</button>
+            <button id="reset" type="button">Reset</button>
+          </div>
+        </section>
+
+        <section aria-label="Run results">
+          <div class="event-log" id="event-log" aria-live="polite" aria-atomic="true">
+            <h2 id="event"></h2>
+            <p id="detail"></p>
+          </div>
+          <div id="totals" class="totals" aria-label="Run totals">
+            <div><strong id="hits">0</strong><span>Hits</span></div>
+            <div><strong id="faults">0</strong><span>Faults</span></div>
+            <div><strong id="replacements">0</strong><span>Replacements</span></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
