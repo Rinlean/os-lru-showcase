@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Workshop · LRU simulator</title>
+  <script type="module" crossorigin src="./assets/index-DSABu5yz.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CC3kSLhY.css">
+</head>
+<body>
+  <header class="lab-bar">
+    <div class="lab-bar-inner"><span>Operating Systems Lab</span><span>CSP108 / PAGE REPLACEMENT</span></div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Memory <em>Workshop</em></h1>
+      <p>Explore least recently used page replacement, one cartridge at a time.</p>
+    </div>
+
+    <div class="workbench">
+      <section class="stage" aria-labelledby="bench-title">
+        <div class="stage-head">
+          <h2 id="bench-title">Memory bench</h2>
+          <button id="camera" type="button">Reset view</button>
+        </div>
+        <div id="scene" role="img" aria-label="3D memory bench with selectable sockets and trays"></div>
+        <p class="scene-caption" id="sceneStatus">Select a socket or tray to inspect it. Drag to rotate the bench.</p>
+        <section class="socket-panel" aria-labelledby="frames-title">
+          <h2 id="frames-title">Physical frames</h2>
+          <div class="parts">
+            <button class="tray" type="button" data-part="in" aria-pressed="false">In tray</button>
+            <div id="frames" role="group" aria-label="Frame sockets"></div>
+            <button class="tray" type="button" data-part="out" aria-pressed="false">Out tray</button>
+          </div>
+
+        </section>
+      </section>
+
+      <section class="deck" aria-labelledby="playback-title">
+        <div>
+          <div class="deck-head">
+            <h2 id="playback-title">Request queue</h2>
+            <p id="position"></p>
+          </div>
+          <div id="refs" class="strip" aria-label="Reference sequence"></div>
+        </div>
+        <div class="playback-actions" aria-label="Playback">
+          <button id="step" type="button">Step</button>
+          <button id="play" type="button">Play</button>
+          <button id="reset" type="button">Reset</button>
+        </div>
+        <details class="drawer">
+          <summary>Configure run</summary>
+          <form id="form" novalidate>
+            <label for="sequence">Reference string</label>
+            <input id="sequence" value="1, 2, 3, 1, 4, 3, 2" spellcheck="false" autocomplete="off" aria-describedby="sequence-hint error">
+            <p class="hint" id="sequence-hint">Up to 50 page numbers, separated by commas or spaces.</p>
+            <div class="setup-row">
+              <div>
+                <label for="count">Frame count</label>
+                <input id="count" type="number" min="1" max="6" value="3" aria-describedby="error">
+              </div>
+              <button type="submit">Apply</button>
+            </div>
+            <p id="error" role="alert"></p>
+          </form>
+        </details>
+      </section>
+
+      <aside class="instruments" aria-labelledby="board-title">
+        <h2 id="board-title">Task board</h2>
+        <div class="event-log note" id="event-log" aria-live="polite" aria-atomic="true">
+          <h2 id="event"></h2>
+          <p id="detail"></p>
+        </div>
+        <div id="totals" class="totals note" aria-label="Run totals">
+          <div><strong id="hits">0</strong><span>Hits</span></div>
+          <div><strong id="faults">0</strong><span>Faults</span></div>
+          <div><strong id="replacements">0</strong><span>Replacements</span></div>
+        </div>
+        <div class="recency note">
+          <div class="deck-head">
+            <h2>Recency</h2>
+            <p class="hint">Newest first</p>
+          </div>
+          <div id="order" class="strip"></div>
+        </div>
+
+        <section class="inspection note"><h2>Inspection</h2><p id="part-info" role="status">Select a frame or tray to inspect it.</p></section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

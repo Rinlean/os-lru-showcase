@@ -16,3 +16,6 @@ Enter up to 50 nonnegative safe integer page IDs separated by commas or spaces, 
 6. Show the final physical frames [2, 4, 3], recency [2, 3, 4], two hits, five faults and two replacements. Replacements count among faults. Divide setup, stepping, eviction explanation and final tally among group members.
 
 All scene geometry and cartridge labels are authored in code.
+
+## GitHub Pages
+Pages publishes the docs folder on workshop-ui-polish. After editing the app, run `npm run build -- --outDir docs` and commit the generated files with the source changes.
