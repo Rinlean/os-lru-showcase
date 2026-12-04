@@ -9,21 +9,53 @@
   <header class="lab-bar">
     <div class="lab-bar-inner"><span>Operating Systems Lab</span><span>CSP108 / PAGE REPLACEMENT</span></div>
   </header>
-  <main>
-    <div class="intro">
-      <h1>Memory <em>Workshop</em></h1>
-      <p>Explore least recently used page replacement, one cartridge at a time.</p>
+  <main class="lesson">
+    <header class="lesson-intro">
+      <h1>Memory Workshop</h1>
+      <p>Least recently used (LRU) page replacement</p>
+    </header>
+    <div class="run-bar">
+      <div class="playback-actions" aria-label="Playback">
+          <button id="step" type="button">Step</button>
+          <button id="play" type="button">Play</button>
+          <button id="reset" type="button">Reset</button>
+        </div>
+      <label class="speed-control">Speed
+        <select id="speed">
+          <option value="0.25">0.25&times;</option>
+          <option value="0.5">0.5&times;</option>
+          <option value="1" selected>1&times;</option>
+          <option value="2">2&times;</option>
+        </select>
+      </label>
+      <p id="position"></p>
+      <details class="drawer">
+          <summary>Configure run</summary>
+          <form id="form" novalidate>
+            <label for="sequence">Reference string</label>
+            <input id="sequence" value="0, 1, 7, 2, 3, 2, 7, 1, 0, 3" spellcheck="false" autocomplete="off" aria-describedby="sequence-hint error">
+            <p class="hint" id="sequence-hint">Up to 50 page numbers, separated by commas or spaces.</p>
+            <div class="setup-row">
+              <div>
+                <label for="count">Frame count</label>
+                <input id="count" type="number" min="1" max="6" value="4" aria-describedby="error">
+              </div>
+              <button type="submit">Apply</button>
+            </div>
+            <p id="error" role="alert"></p>
+          </form>
+        </details>
     </div>
-
-    <div class="workbench">
-      <section class="stage" aria-labelledby="bench-title">
-        <div class="stage-head">
+    <div class="lesson-views">
+      <section id="bench" aria-labelledby="bench-title">
+        <div class="stage"><div class="stage-head">
           <h2 id="bench-title">Memory bench</h2>
           <button id="camera" type="button">Reset view</button>
         </div>
         <div id="scene" role="img" aria-label="3D memory bench with selectable sockets and trays"></div>
-        <p class="scene-caption" id="sceneStatus">Select a socket or tray to inspect it. Drag to rotate the bench.</p>
-        <section class="socket-panel" aria-labelledby="frames-title">
+        <p class="scene-caption" id="sceneStatus">Select a socket or tray to inspect it. Drag to rotate the bench.</p></div>
+        <details class="inspection-tools"><summary>Inspect frames and trays</summary>
+          <section class="socket-panel" aria-labelledby="frames-title">
           <h2 id="frames-title">Physical frames</h2>
           <div class="parts">
             <button class="tray" type="button" data-part="in" aria-pressed="false">In tray</button>
@@ -31,61 +63,17 @@
             <button class="tray" type="button" data-part="out" aria-pressed="false">Out tray</button>
           </div>
 
-        </section>
-      </section>
-
-      <section class="deck" aria-labelledby="playback-title">
-        <div>
-          <div class="deck-head">
-            <h2 id="playback-title">Request queue</h2>
-            <p id="position"></p>
-          </div>
-          <div id="refs" class="strip" aria-label="Reference sequence"></div>
-        </div>
-        <div class="playback-actions" aria-label="Playback">
-          <button id="step" type="button">Step</button>
-          <button id="play" type="button">Play</button>
-          <button id="reset" type="button">Reset</button>
-        </div>
-        <details class="drawer">
-          <summary>Configure run</summary>
-          <form id="form" novalidate>
-            <label for="sequence">Reference string</label>
-            <input id="sequence" value="1, 2, 3, 1, 4, 3, 2" spellcheck="false" autocomplete="off" aria-describedby="sequence-hint error">
-            <p class="hint" id="sequence-hint">Up to 50 page numbers, separated by commas or spaces.</p>
-            <div class="setup-row">
-              <div>
-                <label for="count">Frame count</label>
-                <input id="count" type="number" min="1" max="6" value="3" aria-describedby="error">
-              </div>
-              <button type="submit">Apply</button>
-            </div>
-            <p id="error" role="alert"></p>
-          </form>
+        </section><h2>Recency · newest first</h2><div id="order" class="strip"></div>
+      <p id="part-info" role="status"></p>
         </details>
       </section>
-
-      <aside class="instruments" aria-labelledby="board-title">
-        <h2 id="board-title">Task board</h2>
-        <div class="event-log note" id="event-log" aria-live="polite" aria-atomic="true">
-          <h2 id="event"></h2>
-          <p id="detail"></p>
-        </div>
-        <div id="totals" class="totals note" aria-label="Run totals">
-          <div><strong id="hits">0</strong><span>Hits</span></div>
-          <div><strong id="faults">0</strong><span>Faults</span></div>
-          <div><strong id="replacements">0</strong><span>Replacements</span></div>
-        </div>
-        <div class="recency note">
-          <div class="deck-head">
-            <h2>Recency</h2>
-            <p class="hint">Newest first</p>
-          </div>
-          <div id="order" class="strip"></div>
-        </div>
-
-        <section class="inspection note"><h2>Inspection</h2><p id="part-info" role="status">Select a frame or tray to inspect it.</p></section>
-      </aside>
+      <section class="worksheet" aria-labelledby="table-title">
+        <h2 id="table-title">Page replacement table</h2>
+        <p>Each column shows the frames after one request.</p>
+        <div id="sheet-scroll" tabindex="0" role="region" aria-label="Page replacement history, scroll horizontally"><table id="history" aria-labelledby="table-title"></table></div>
+      <p class="key"><b>F</b> = page fault · <b>H</b> = hit. The underlined page is the one accessed.</p><div class="explanation" id="event-log" aria-live="polite" aria-atomic="true"><strong id="event"></strong><p id="detail"></p></div>
+      <p class="run-totals">Hits <b id="hits">0</b> · Faults <b id="faults">0</b> · Replacements <b id="replacements">0</b></p>
+      </section>
     </div>
   </main>
   <script type="module" src="./src/main.js"></script>

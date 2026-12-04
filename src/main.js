@@ -25,6 +25,46 @@ function strip(id,values,current=-1) {
   }))
 }
 
+function renderTable(index) {
+  const table=$('history')
+  const head=document.createElement('thead')
+  const body=document.createElement('tbody')
+  function row(section,label,values,header=false,frame=null) {
+    const tr=section.insertRow()
+    const title=document.createElement('th')
+    title.scope='row'
+    title.textContent=label
+    tr.append(title)
+    values.forEach((value,column)=>{
+      const cell=document.createElement(header?'th':'td')
+      if(header)cell.scope='col'
+      cell.textContent=value
+      const event=timeline[column]
+      if(column<index && (frame===event.frameIndex || label==='Result')){
+        cell.dataset.outcome=event.kind==='hit'?'hit':'fault'
+        cell.title=event.kind==='hit'?'Page hit':'Page fault'
+      }
+      if(column===index-1){
+        cell.className='active-column'
+        if(header)cell.setAttribute('aria-current','step')
+      }
+      tr.append(cell)
+    })
+  }
+  row(head,'Request',run.pages,true)
+  for(let frame=0;frame<run.count;frame++){
+    row(body,'Frame '+(frame+1),timeline.map((e,i)=>i<index ? (e.frames[frame] ?? '') : ''),false,frame)
+  }
+  row(body,'Result',timeline.map((e,i)=>i>=index ? '' : e.kind==='hit'?'H':'F'))
+  table.replaceChildren(head,body)
+  const scroll=$('sheet-scroll')
+  const active=head.querySelector('.active-column')
+  if(!active){scroll.scrollLeft=0;return}
+  const bounds=scroll.getBoundingClientRect()
+  const box=active.getBoundingClientRect()
+  if(box.right>bounds.right)scroll.scrollLeft+=box.right-bounds.right
+}
+
 function updateFrames(event) {
   const frames=$('frames')
   if(frames.children.length!==run.count){
@@ -69,6 +109,7 @@ function updateInspection() {
 }
 
 function selectPart(part) {
+  document.querySelector('.inspection-tools').open=true
   selectedPart=part
   scene?.selectPart(part)
   updateInspection()
@@ -77,7 +118,7 @@ function selectPart(part) {
 function update() {
   const {index,busy,playing,length}=player.state
   const event=timeline[index-1]
-  strip('refs',run.pages,index-1)
+  renderTable(index)
   updateFrames(event)
   strip('order',event?.recency.map(x=>x.page) ?? ['Empty'])
   $('position').textContent='Step '+index+' of '+length
@@ -100,9 +141,12 @@ function update() {
   updateInspection()
 }
 
+const playbackSpeed=()=>Number($('speed').value)
+
 async function draw(index) {
   try {
     await scene?.render(timeline[index-1],{
+      speed:playbackSpeed(),
       frameCount:run.count,
       selectedPart,
       animate:index>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -110,7 +154,7 @@ async function draw(index) {
   }catch {fallback()}
 }
 
-const player=playback(draw,update)
+const player=playback(draw,update,playbackSpeed)
 function reset(){player.reset(timeline.length);draw(0)}
 function apply(){
   try{run=parseRun($('sequence').value,$('count').value)}
@@ -132,10 +176,14 @@ document.querySelector('.parts').onclick=event=>{
 }
 apply()
 
-;(async()=>{
+async function showBench(){
+  if (scene || $('scene').hidden) return
   try {
     const {createDiorama}=await import('./diorama.js')
+    if (scene) return
     scene=createDiorama($('scene'),selectPart)
     await draw(player.state.index)
   }catch {fallback()}
-})()
+}
+
+showBench()

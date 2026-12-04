@@ -123,7 +123,7 @@ export function createDiorama(container,onSelect) {
     for(let i=0;i<6;i++)box(group,i*.13-.33,.47,0,.08,.19,.23,0xddbd72)
     sign(group,String(page),0,1.08,.165,.79,.45);return group
   }
-  function render(event,{frameCount,animate,selectedPart}){
+  function render(event,{frameCount,animate,selectedPart,speed=1}){
     clear()
     const nextWidth=frameCount*1.35+4
     if(nextWidth!==width){width=nextWidth;resetCamera()}
@@ -166,7 +166,7 @@ export function createDiorama(container,onSelect) {
     return new Promise(resolve=>{
       settle=resolve
       function frame(now){
-        const t=Math.min(1,(now-start)/(victim?1200:650))
+        const t=Math.min(1,(now-start)*speed/(victim?1200:650))
         if(event.kind==='hit')moving.scale.setScalar(1+.14*Math.sin(Math.PI*t))
         else {
           let u=t
