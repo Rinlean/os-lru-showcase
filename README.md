@@ -2,6 +2,21 @@
 
 A CSP108 simulator for least recently used (LRU) page replacement. The page replacement table records physical frame contents after each request. When memory is full, LRU evicts the resident page whose last request was furthest in the past.
 
+## Quick start
+
+[Open the live simulator](https://rinlean.github.io/os-lru-showcase/). Choose **Step** once. Page 0 enters frame 1 on the bench, and the first table column records a fault. Choose **Play** to finish the example.
+
+To run from source, install Node.js 22 or 24 with npm and use:
+
+```sh
+git clone https://github.com/Rinlean/os-lru-showcase.git
+cd os-lru-showcase
+npm ci
+npm run dev
+```
+
+Open the address printed by Vite. Source edits appear automatically while the development server runs.
+
 ## User manual
 
 1. Open the simulator. The preset uses four empty frames and ten page requests. Read the **Request** row from left to right.
@@ -23,16 +38,29 @@ A CSP108 simulator for least recently used (LRU) page replacement. The page repl
 
 At the fifth request, page 3 replaces page 0. The next three requests are hits. At the ninth request, page 0 replaces page 3. At the last request, page 3 replaces page 2. The run ends with **3 hits, 7 faults and 3 replacements**.
 
-## Run locally
+## Rehearse the demonstration
 
-Use Node 22 or 24 and npm. From the repository directory run:
+Pause after the first four requests, when all four frames are full. Before stepping to page 3, ask which page should leave. Reading the request row backward shows that page 0 has gone unused the longest. Step once and compare the departing cartridge with the changed cell in frame 1. Finish the run and check the totals against the worked example.
 
-~~~sh
-npm ci
-npm run dev
-~~~
+## Development and verification
 
-Open the local URL printed by Vite. Run `npm test` for the behavior tests. Use `npm run build` followed by `npm run preview` to serve the production build locally.
+The app runs entirely in the browser using JavaScript, Three.js and Vite.
+
+| File | Responsibility |
+| --- | --- |
+| [src/lru.js](src/lru.js) | Computes frame snapshots, recency, victims and cumulative counts. |
+| [src/playback.js](src/playback.js) | Validates input and coordinates stepping, playback and reset. |
+| [src/main.js](src/main.js) | Connects the shared timeline to the worksheet, controls and inspection readout. |
+| [src/diorama.js](src/diorama.js) | Renders the board, handles selection and animates cartridges. |
+| [test/](test/) | Checks replacement decisions, input limits and reset during an active step. |
+
+Run `npm test` for the automated checks. To test a production build, run `npm run build` and then `npm run preview`. Play the default run and compare the final frame values, in socket order, with `[0, 1, 7, 3]`.
+
+## Troubleshooting
+
+- **Local preview shows an older layout.** A static server reads the existing build. Run `npm run build` to refresh `dist/`, then reload. If using Python, run `python -m http.server 8765 --bind 127.0.0.1 --directory dist` from the repository root.
+- **The table works but the board is unavailable.** The diorama uses WebGL. Check browser graphics acceleration or use the numbered frame and tray buttons to inspect the same simulation.
+- **The cartridges move immediately.** The simulator respects the system's reduced-motion setting. The table and run totals still advance on each request.
 
 ## GitHub Pages
 
