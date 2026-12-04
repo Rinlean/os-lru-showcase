@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Memory Workshop · LRU simulator</title>
-  <script type="module" crossorigin src="./assets/index-D9eiwD9f.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CrXaC-_J.css">
+  <script type="module" crossorigin src="./assets/index-D6kAmg8_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B8iPLdgk.css">
 </head>
 <body>
   <header class="lab-bar">
@@ -15,22 +15,15 @@
     <header class="lesson-intro">
       <h1>Memory Workshop</h1>
       <p>Least recently used (LRU) page replacement</p>
-      <p>When memory is full, replace the page that went longest without a request.</p>
     </header>
-    <section class="worksheet" aria-labelledby="table-title">
-      <div class="deck-head"><h2 id="table-title">Page replacement table</h2><p id="position"></p></div>
-      <p>Read left to right. Each column shows the frames after one request. Choose Step to fill the next column.</p>
-      <p class="lookback">&larr; Look back at earlier requests to find the least recently used page</p>
-      <div id="sheet-scroll" tabindex="0" role="region" aria-label="Page replacement history, scroll horizontally"><table id="history" aria-labelledby="table-title"></table></div>
-      <p class="key"><b>F</b> = page fault · <b>H</b> = hit. The underlined page is the one accessed.</p>
-        <div class="playback-actions" aria-label="Playback">
+    <div class="run-bar">
+      <div class="playback-actions" aria-label="Playback">
           <button id="step" type="button">Step</button>
           <button id="play" type="button">Play</button>
           <button id="reset" type="button">Reset</button>
         </div>
-      <div class="explanation" id="event-log" aria-live="polite" aria-atomic="true"><strong id="event"></strong><p id="detail"></p></div>
-      <p class="run-totals">Hits <b id="hits">0</b> · Faults <b id="faults">0</b> · Replacements <b id="replacements">0</b></p>
-        <details class="drawer">
+      <p id="position"></p>
+      <details class="drawer">
           <summary>Configure run</summary>
           <form id="form" novalidate>
             <label for="sequence">Reference string</label>
@@ -46,16 +39,17 @@
             <p id="error" role="alert"></p>
           </form>
         </details>
-    </section>
-    <details id="bench" open><summary>Interactive memory bench</summary>
-      <section class="stage" aria-labelledby="bench-title">
-        <div class="stage-head">
+    </div>
+    <div class="lesson-views">
+      <section id="bench" aria-labelledby="bench-title">
+        <div class="stage"><div class="stage-head">
           <h2 id="bench-title">Memory bench</h2>
           <button id="camera" type="button">Reset view</button>
         </div>
         <div id="scene" role="img" aria-label="3D memory bench with selectable sockets and trays"></div>
-        <p class="scene-caption" id="sceneStatus">Select a socket or tray to inspect it. Drag to rotate the bench.</p>
-        <section class="socket-panel" aria-labelledby="frames-title">
+        <p class="scene-caption" id="sceneStatus">Select a socket or tray to inspect it. Drag to rotate the bench.</p></div>
+        <details class="inspection-tools"><summary>Inspect frames and trays</summary>
+          <section class="socket-panel" aria-labelledby="frames-title">
           <h2 id="frames-title">Physical frames</h2>
           <div class="parts">
             <button class="tray" type="button" data-part="in" aria-pressed="false">In tray</button>
@@ -63,12 +57,18 @@
             <button class="tray" type="button" data-part="out" aria-pressed="false">Out tray</button>
           </div>
 
-        </section>
-      </section>
-
-      <h2>Recency · newest first</h2><div id="order" class="strip"></div>
+        </section><h2>Recency · newest first</h2><div id="order" class="strip"></div>
       <p id="part-info" role="status"></p>
-    </details>
+        </details>
+      </section>
+      <section class="worksheet" aria-labelledby="table-title">
+        <h2 id="table-title">Page replacement table</h2>
+        <p>Each column shows the frames after one request.</p>
+        <div id="sheet-scroll" tabindex="0" role="region" aria-label="Page replacement history, scroll horizontally"><table id="history" aria-labelledby="table-title"></table></div>
+      <p class="key"><b>F</b> = page fault · <b>H</b> = hit. The underlined page is the one accessed.</p><div class="explanation" id="event-log" aria-live="polite" aria-atomic="true"><strong id="event"></strong><p id="detail"></p></div>
+      <p class="run-totals">Hits <b id="hits">0</b> · Faults <b id="faults">0</b> · Replacements <b id="replacements">0</b></p>
+      </section>
+    </div>
   </main>
 </body>
 </html>

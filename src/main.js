@@ -109,6 +109,7 @@ function updateInspection() {
 }
 
 function selectPart(part) {
+  document.querySelector('.inspection-tools').open=true
   selectedPart=part
   scene?.selectPart(part)
   updateInspection()
@@ -173,13 +174,13 @@ document.querySelector('.parts').onclick=event=>{
 apply()
 
 async function showBench(){
-  if (!$('bench').open || scene || $('scene').hidden) return
+  if (scene || $('scene').hidden) return
   try {
     const {createDiorama}=await import('./diorama.js')
-    if (!$('bench').open || scene) return
+    if (scene) return
     scene=createDiorama($('scene'),selectPart)
     await draw(player.state.index)
   }catch {fallback()}
 }
-$('bench').addEventListener('toggle',showBench)
+
 showBench()
