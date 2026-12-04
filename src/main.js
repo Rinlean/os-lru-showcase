@@ -141,9 +141,12 @@ function update() {
   updateInspection()
 }
 
+const playbackSpeed=()=>Number($('speed').value)
+
 async function draw(index) {
   try {
     await scene?.render(timeline[index-1],{
+      speed:playbackSpeed(),
       frameCount:run.count,
       selectedPart,
       animate:index>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -151,7 +154,7 @@ async function draw(index) {
   }catch {fallback()}
 }
 
-const player=playback(draw,update)
+const player=playback(draw,update,playbackSpeed)
 function reset(){player.reset(timeline.length);draw(0)}
 function apply(){
   try{run=parseRun($('sequence').value,$('count').value)}

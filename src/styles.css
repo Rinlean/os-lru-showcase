@@ -208,6 +208,8 @@ body {background:#e8e6db;}
 .lesson-intro {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 24px;margin-bottom:16px;}
 .lesson-intro p:first-of-type {margin:0;font-weight:500;}
 .run-bar {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:8px 12px;margin-bottom:12px;background:#344139;color:#fffdf2;}
+.speed-control {display:inline-flex;align-items:center;gap:8px;}
+.speed-control select {min-height:44px;padding:4px 8px;font:inherit;border-radius:4px;}
 .run-bar .playback-actions {padding:0;}
 .run-bar .drawer {margin-left:auto;}
 .run-bar .drawer[open] {flex-basis:100%;}

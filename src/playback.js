@@ -6,7 +6,7 @@ export function parseRun(sequence, size) {
   if (!Number.isInteger(count) || count < 1 || count > 6) throw Error('Choose 1 to 6 frames.')
   return {pages,count}
 }
-export function playback(render, changed) {
+export function playback(render, changed, getSpeed=()=>1) {
   const state = {index:0,length:0,busy:false,playing:false}
   let generation=0, timer
   function pause() { clearTimeout(timer); state.playing=false; changed() }
@@ -27,7 +27,7 @@ export function playback(render, changed) {
     state.busy=false
     if (state.index === state.length) state.playing=false
     changed()
-    if (state.playing) timer=setTimeout(step,850)
+    if (state.playing) timer=setTimeout(step,850/getSpeed())
   }
   function play() {
     if (state.busy || state.playing || state.index>=state.length) return
