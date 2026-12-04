@@ -25,6 +25,42 @@ function strip(id,values,current=-1) {
   }))
 }
 
+function renderTable(index) {
+  const table=$('history')
+  const head=document.createElement('thead')
+  const body=document.createElement('tbody')
+  function row(section,label,values,header=false) {
+    const tr=section.insertRow()
+    const title=document.createElement('th')
+    title.scope='row'
+    title.textContent=label
+    tr.append(title)
+    values.forEach((value,column)=>{
+      const cell=document.createElement(header?'th':'td')
+      if(header)cell.scope='col'
+      cell.textContent=value
+      if(column===index-1){
+        cell.className='active-column'
+        if(header)cell.setAttribute('aria-current','step')
+      }
+      tr.append(cell)
+    })
+  }
+  row(head,'Step',timeline.map(e=>e.step),true)
+  row(body,'Request',run.pages)
+  for(let frame=0;frame<run.count;frame++){
+    row(body,'Frame '+(frame+1),timeline.map((e,i)=>i<index ? (e.frames[frame] ?? '—') : ''))
+  }
+  row(body,'Result',timeline.map((e,i)=>i>=index ? '' : e.kind==='hit'?'Hit':'Fault'))
+  table.replaceChildren(head,body)
+  const scroll=$('sheet-scroll')
+  const active=head.querySelector('.active-column')
+  if(!active){scroll.scrollLeft=0;return}
+  const bounds=scroll.getBoundingClientRect()
+  const box=active.getBoundingClientRect()
+  if(box.right>bounds.right)scroll.scrollLeft+=box.right-bounds.right
+}
+
 function updateFrames(event) {
   const frames=$('frames')
   if(frames.children.length!==run.count){
@@ -77,7 +113,7 @@ function selectPart(part) {
 function update() {
   const {index,busy,playing,length}=player.state
   const event=timeline[index-1]
-  strip('refs',run.pages,index-1)
+  renderTable(index)
   updateFrames(event)
   strip('order',event?.recency.map(x=>x.page) ?? ['Empty'])
   $('position').textContent='Step '+index+' of '+length
@@ -132,10 +168,12 @@ document.querySelector('.parts').onclick=event=>{
 }
 apply()
 
-;(async()=>{
+$('bench').addEventListener('toggle',async()=>{
+  if (!$('bench').open || scene || $('scene').hidden) return
   try {
     const {createDiorama}=await import('./diorama.js')
+    if (!$('bench').open || scene) return
     scene=createDiorama($('scene'),selectPart)
     await draw(player.state.index)
   }catch {fallback()}
-})()
+})
