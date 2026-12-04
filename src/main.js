@@ -40,10 +40,7 @@ function updateFrames(event) {
   }
   Array.from(frames.children).forEach((button,index)=>{
     button.lastElementChild.textContent=event?.frames[index] ?? 'Empty'
-    const current=index===event?.frameIndex
-    button.classList.toggle('current',current)
-    if(current)button.setAttribute('aria-current','true')
-    else button.removeAttribute('aria-current')
+    button.classList.toggle('current',index===event?.frameIndex)
   })
 }
 
