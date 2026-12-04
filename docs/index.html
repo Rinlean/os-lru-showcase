@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Memory Workshop · LRU simulator</title>
-  <script type="module" crossorigin src="./assets/index-DpjOV3SG.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DAVxUVzR.css">
+  <script type="module" crossorigin src="./assets/index-DJnA7pvR.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CrXaC-_J.css">
 </head>
 <body>
   <header class="lab-bar">
@@ -20,7 +20,9 @@
     <section class="worksheet" aria-labelledby="table-title">
       <div class="deck-head"><h2 id="table-title">Page replacement table</h2><p id="position"></p></div>
       <p>Read left to right. Each column shows the frames after one request. Choose Step to fill the next column.</p>
+      <p class="lookback">&larr; Look back at earlier requests to find the least recently used page</p>
       <div id="sheet-scroll" tabindex="0" role="region" aria-label="Page replacement history, scroll horizontally"><table id="history" aria-labelledby="table-title"></table></div>
+      <p class="key"><b>F</b> = page fault · <b>H</b> = hit. The underlined page is the one accessed.</p>
         <div class="playback-actions" aria-label="Playback">
           <button id="step" type="button">Step</button>
           <button id="play" type="button">Play</button>
@@ -32,12 +34,12 @@
           <summary>Configure run</summary>
           <form id="form" novalidate>
             <label for="sequence">Reference string</label>
-            <input id="sequence" value="1, 2, 3, 1, 4, 3, 2" spellcheck="false" autocomplete="off" aria-describedby="sequence-hint error">
+            <input id="sequence" value="0, 1, 7, 2, 3, 2, 7, 1, 0, 3" spellcheck="false" autocomplete="off" aria-describedby="sequence-hint error">
             <p class="hint" id="sequence-hint">Up to 50 page numbers, separated by commas or spaces.</p>
             <div class="setup-row">
               <div>
                 <label for="count">Frame count</label>
-                <input id="count" type="number" min="1" max="6" value="3" aria-describedby="error">
+                <input id="count" type="number" min="1" max="6" value="4" aria-describedby="error">
               </div>
               <button type="submit">Apply</button>
             </div>
@@ -45,28 +47,6 @@
           </form>
         </details>
     </section>
-    <details id="bench"><summary>Explore the memory bench</summary>
-      <section class="stage" aria-labelledby="bench-title">
-        <div class="stage-head">
-          <h2 id="bench-title">Memory bench</h2>
-          <button id="camera" type="button">Reset view</button>
-        </div>
-        <div id="scene" role="img" aria-label="3D memory bench with selectable sockets and trays"></div>
-        <p class="scene-caption" id="sceneStatus">Select a socket or tray to inspect it. Drag to rotate the bench.</p>
-        <section class="socket-panel" aria-labelledby="frames-title">
-          <h2 id="frames-title">Physical frames</h2>
-          <div class="parts">
-            <button class="tray" type="button" data-part="in" aria-pressed="false">In tray</button>
-            <div id="frames" role="group" aria-label="Frame sockets"></div>
-            <button class="tray" type="button" data-part="out" aria-pressed="false">Out tray</button>
-          </div>
-
-        </section>
-      </section>
-
-      <h2>Recency · newest first</h2><div id="order" class="strip"></div>
-      <p id="part-info" role="status"></p>
-    </details>
   </main>
 </body>
 </html>

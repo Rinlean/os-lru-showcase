@@ -194,3 +194,12 @@ body {background:#e8e6db;}
 #bench .stage {margin:12px 0;padding:12px;background:#bf996d;}
 #bench .stage-head {position:static;}
 @media(max-width:510px){.lesson {width:94%;}.worksheet .deck-head {align-items:start;flex-wrap:wrap;}}
+
+#history {background:white; color:#191919;}
+#history thead th:not(:first-child), .lookback {color:#1748a4;}
+#history :is(td,th) {min-width:3rem;border-color:#59616a;}
+#history td[data-outcome] {font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+#history [data-outcome=fault] {color:#ab2621;}
+#history [data-outcome=hit] {color:#285d30;}
+#history .active-column {background:#eff4fa;}
+.worksheet .key {font-size:.9rem;}
