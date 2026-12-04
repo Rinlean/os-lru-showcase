@@ -24,7 +24,7 @@ Open the address printed by Vite. Source edits appear automatically while the de
 3. Read **Result** and the explanation below the controls. **H** marks a hit and **F** marks a fault. A **hit** means the requested page was already resident. A **fault** loads a missing page. A fault counts as a **replacement** only if another page had to leave.
 4. Set **Speed** to 0.25× or 0.5× for slower cartridge movement, 1× for normal speed, or 2× for faster playback. Each new animation and automatic delay uses the selected speed. Choose **Play** for automatic stepping, **Pause** to stop advancing, or **Reset** to return the applied sequence to its starting state.
 5. To try your own example, open **Configure run**. Enter up to 50 nonnegative safe integer page numbers separated by commas or spaces, choose 1–6 frames and select **Apply**. Repeated page numbers are valid.
-6. The **Memory bench** displays the same step beside the table on desktop and above it on smaller screens. Drag the board to rotate it or choose **Reset view**. Select a socket or tray to open its inspection details. **Inspect frames and trays** also provides buttons and the recency list.
+6. The **Memory bench** displays the same step beside the table on desktop and above it on smaller screens. Drag the board to rotate it or choose **Reset view**.
 
 ## Worked example
 
@@ -50,8 +50,8 @@ The app runs entirely in the browser using JavaScript, Three.js and Vite.
 | --- | --- |
 | [src/lru.js](src/lru.js) | Computes frame snapshots, recency, victims and cumulative counts. |
 | [src/playback.js](src/playback.js) | Validates input and coordinates stepping, playback and reset. |
-| [src/main.js](src/main.js) | Connects the shared timeline to the worksheet, controls and inspection readout. |
-| [src/diorama.js](src/diorama.js) | Renders the board, handles selection and animates cartridges. |
+| [src/main.js](src/main.js) | Connects the shared timeline to the worksheet, playback controls and bench. |
+| [src/diorama.js](src/diorama.js) | Renders the board, handles camera rotation and animates cartridges. |
 | [test/](test/) | Checks replacement decisions, input limits and reset during an active step. |
 
 Run `npm test` for the automated checks. To test a production build, run `npm run build` and then `npm run preview`. Play the default run and compare the final frame values, in socket order, with `[0, 1, 7, 3]`.
@@ -59,7 +59,7 @@ Run `npm test` for the automated checks. To test a production build, run `npm ru
 ## Troubleshooting
 
 - **Local preview shows an older layout.** A static server reads the existing build. Run `npm run build` to refresh `dist/`, then reload. If using Python, run `python -m http.server 8765 --bind 127.0.0.1 --directory dist` from the repository root.
-- **The table works but the board is unavailable.** The diorama uses WebGL. Check browser graphics acceleration or use the numbered frame and tray buttons to inspect the same simulation.
+- **The table works but the board is unavailable.** The diorama uses WebGL. Check browser graphics acceleration or follow the frame contents in the page replacement table.
 - **The cartridges move immediately.** The simulator respects the system's reduced-motion setting. The table and run totals still advance on each request.
 
 ## GitHub Pages
