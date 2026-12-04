@@ -9,6 +9,7 @@ A CSP108 simulator for least recently used (LRU) page replacement. The page repl
 3. Read **Result** and the explanation below the controls. **H** marks a hit and **F** marks a fault. A **hit** means the requested page was already resident. A **fault** loads a missing page. A fault counts as a **replacement** only if another page had to leave.
 4. Choose **Play** for automatic stepping, **Pause** to stop advancing, or **Reset** to return the applied sequence to its starting state.
 5. To try your own example, open **Configure run**. Enter up to 50 nonnegative safe integer page numbers separated by commas or spaces, choose 1–6 frames and select **Apply**. Repeated page numbers are valid.
+6. The **Interactive memory bench** opens below the worksheet and follows the same step. Drag the board to rotate it. Select a frame or tray to inspect it, or use the matching buttons below the scene. Choose **Reset view** to restore the camera angle. Collapse the bench when you want to focus on the table.
 
 ## Worked example
 

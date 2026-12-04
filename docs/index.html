@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Memory Workshop · LRU simulator</title>
-  <script type="module" crossorigin src="./assets/index-DJnA7pvR.js"></script>
+  <script type="module" crossorigin src="./assets/index-D9eiwD9f.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CrXaC-_J.css">
 </head>
 <body>
@@ -47,6 +47,28 @@
           </form>
         </details>
     </section>
+    <details id="bench" open><summary>Interactive memory bench</summary>
+      <section class="stage" aria-labelledby="bench-title">
+        <div class="stage-head">
+          <h2 id="bench-title">Memory bench</h2>
+          <button id="camera" type="button">Reset view</button>
+        </div>
+        <div id="scene" role="img" aria-label="3D memory bench with selectable sockets and trays"></div>
+        <p class="scene-caption" id="sceneStatus">Select a socket or tray to inspect it. Drag to rotate the bench.</p>
+        <section class="socket-panel" aria-labelledby="frames-title">
+          <h2 id="frames-title">Physical frames</h2>
+          <div class="parts">
+            <button class="tray" type="button" data-part="in" aria-pressed="false">In tray</button>
+            <div id="frames" role="group" aria-label="Frame sockets"></div>
+            <button class="tray" type="button" data-part="out" aria-pressed="false">Out tray</button>
+          </div>
+
+        </section>
+      </section>
+
+      <h2>Recency · newest first</h2><div id="order" class="strip"></div>
+      <p id="part-info" role="status"></p>
+    </details>
   </main>
 </body>
 </html>
